@@ -32,7 +32,7 @@ if st.button("Generate Study Plan"):
         )
 
         st.session_state["study_plan"] = plan_response.text
-        
+        st.session_state["original_input"] = student_input
 
 
 if "study_plan" in st.session_state:
@@ -44,13 +44,14 @@ if "study_plan" in st.session_state:
             st.warning("Please describe your changes.")
         else:
             update_prompt = "Update the existing weekly study schedule based on the student's new changes. Respect all deadlines, priorities, remaining workloads, and updated availability. Do not reschedule completed tasks. Avoid overlapping study sessions. Present the revised schedule in a clear Markdown table and explain the changes. Warn the student if any tasks cannot be completed within the available time." + "\n\nCurrent plan:\n" + st.session_state["study_plan"] + "\n\nChanges:\n" + changes
-
+            update_prompt += "\n\nOriginal student information:\n" + st.session_state["original_input"] + "\n\nTreat available study hours as strict constraints. Never schedule outside available hours. If there is insufficient time, report the unfinished tasks and remaining hours. Never invent additional availability."
             updated_response = client.models.generate_content(
                 model="gemini-3.1-flash-lite",
                 contents=update_prompt
             )
 
             st.session_state["study_plan"] = updated_response.text
+                    
 if "study_plan" in st.session_state:
     st.subheader("Current Study Plan")
     st.markdown(st.session_state["study_plan"])
