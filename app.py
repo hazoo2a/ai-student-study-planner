@@ -23,8 +23,7 @@ if st.button("Generate Study Plan"):
         extracted_data = json.loads(response.text)
         st.json(extracted_data)
 
-        st.subheader("Personalized Weekly Study Plan")
-
+       
         planning_prompt = "Create a realistic weekly study schedule from Monday to Sunday. Respect deadlines, available study hours, and scheduling constraints. Prioritize urgent and important tasks. Avoid overlapping study sessions. Include the day, start time, end time, course, and task in a clear Markdown table. If there is insufficient study time, explain which tasks cannot be completed.\n\n" + json.dumps(extracted_data) + "\n\nOriginal input:\n" + student_input
 
         plan_response = client.models.generate_content(
@@ -33,4 +32,25 @@ if st.button("Generate Study Plan"):
         )
 
         st.session_state["study_plan"] = plan_response.text
-        st.markdown(plan_response.text)
+        
+
+
+if "study_plan" in st.session_state:
+    st.subheader("Update Your Study Plan")
+    changes = st.text_area("Describe any changes to your schedule.")
+
+    if st.button("Update Study Plan"):
+        if not changes.strip():
+            st.warning("Please describe your changes.")
+        else:
+            update_prompt = "Update the existing weekly study schedule based on the student's new changes. Respect all deadlines, priorities, remaining workloads, and updated availability. Do not reschedule completed tasks. Avoid overlapping study sessions. Present the revised schedule in a clear Markdown table and explain the changes. Warn the student if any tasks cannot be completed within the available time." + "\n\nCurrent plan:\n" + st.session_state["study_plan"] + "\n\nChanges:\n" + changes
+
+            updated_response = client.models.generate_content(
+                model="gemini-3.1-flash-lite",
+                contents=update_prompt
+            )
+
+            st.session_state["study_plan"] = updated_response.text
+if "study_plan" in st.session_state:
+    st.subheader("Current Study Plan")
+    st.markdown(st.session_state["study_plan"])
