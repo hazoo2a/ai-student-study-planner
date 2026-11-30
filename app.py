@@ -25,7 +25,7 @@ if st.button("Generate Study Plan"):
 
         st.subheader("Personalized Weekly Study Plan")
 
-                planning_prompt = "Create a realistic weekly study schedule from Monday to Sunday. Respect deadlines, available study hours, and scheduling constraints. Prioritize urgent and important tasks. Avoid overlapping study sessions. Include the day, start time, end time, course, and task in a clear Markdown table. If there is insufficient study time, explain which tasks cannot be completed.\n\n" + json.dumps(extracted_data) + "\n\nOriginal input:\n" + student_input
+        planning_prompt = "Create a realistic weekly study schedule from Monday to Sunday. Respect deadlines, available study hours, and scheduling constraints. Prioritize urgent and important tasks. Avoid overlapping study sessions. Include the day, start time, end time, course, and task in a clear Markdown table. If there is insufficient study time, explain which tasks cannot be completed.\n\n" + json.dumps(extracted_data) + "\n\nOriginal input:\n" + student_input
 
         plan_response = client.models.generate_content(
             model="gemini-3.1-flash-lite",
